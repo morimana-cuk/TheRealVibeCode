@@ -21,17 +21,67 @@ node -v
 npm -v
 ```
 
-## 2. Struktur Folder
+## 2. Tutorial Bikin App Menggunakan Prompt `.agents`
+
+Bagian ini mengikuti workflow yang sudah Anda siapkan di folder `.agents`.
+
+Referensi file prompt/workflow:
+- `.agents/agents.md`
+- `.agents/workflows/startcycle.md`
+- `.agents/skills/write_specs.md`
+- `.agents/skills/generate_code.md`
+- `.agents/skills/audit_code.md`
+- `.agents/skills/deploy_app.md`
+
+### 2.1 Isi Prompt/Role yang Digunakan
+
+Di `.agents/agents.md` ada 4 peran:
+- `@pm` (Product Manager): menyusun spesifikasi teknis
+- `@engineer` (Full-Stack Engineer): generate kode berdasarkan spec
+- `@qa` (QA Engineer): audit dan perbaiki issue
+- `@devops` (DevOps Master): jalankan app di lokal
+
+Dan di `.agents/workflows/startcycle.md` urutannya:
+1. PM jalankan `write_specs.md` dari `<idea>`
+2. Tunggu approval user (`Approved`)
+3. Engineer jalankan `generate_code.md`
+4. QA jalankan `audit_code.md`
+5. DevOps jalankan `deploy_app.md`
+
+### 2.2 Cara Menjalankan Pipeline Prompt (Praktik)
+
+1. Siapkan ide aplikasi (contoh: "Buat live chat customer-agent realtime").
+2. Jalankan workflow `startcycle`.
+3. Biarkan agent `@pm` membuat `production_artifacts/Technical_Specification.md`.
+4. Review spec, lalu beri revisi jika perlu.
+5. Ketik `Approved` saat spec final.
+6. Agent `@engineer` akan generate source code ke folder `app_build/`.
+7. Agent `@qa` akan audit code dan memperbaiki bug/ketidaksesuaian.
+8. Agent `@devops` akan install dependency dan menjalankan aplikasi lokal.
+9. Buka URL lokal yang diberikan pada akhir step DevOps.
+
+### 2.3 Output Artifact dari Prompt
+
+Sesuai aturan skill:
+- Spesifikasi teknis: `production_artifacts/Technical_Specification.md`
+- Hasil kode mentah: `app_build/`
+
+Catatan: pada repo ini, implementasi aktif yang sedang dipakai ada di `client/` dan `server/`.
+
+## 3. Struktur Folder
 
 ```text
 tes1/
-  client/   # Frontend React (Vite)
-  server/   # Backend Express + Socket.IO
+  .agents/                 # Prompt, roles, workflow, skills
+  app_build/               # Output kode dari pipeline agent
+  production_artifacts/    # Dokumen spesifikasi
+  client/                  # Frontend aktif (React + Vite)
+  server/                  # Backend aktif (Express + Socket.IO)
 ```
 
-## 3. Install Dependency
+## 4. Install Dependency (Project Saat Ini)
 
-Jalankan dari root project (`D:\kerjaan\belajar\ucgdg2026\tes1`):
+Jika ingin menjalankan implementasi yang ada sekarang (`client/` + `server/`):
 
 ```bash
 cd server
@@ -41,7 +91,7 @@ cd ../client
 npm install
 ```
 
-## 4. Menjalankan Aplikasi (Development)
+## 5. Menjalankan Aplikasi (Development)
 
 Aplikasi butuh **2 terminal** berjalan bersamaan.
 
@@ -68,7 +118,7 @@ npm run dev
 Vite biasanya tampil di:
 - `http://localhost:5173`
 
-## 5. Cara Penggunaan Dari Awal Sampai Akhir
+## 6. Cara Penggunaan Dari Awal Sampai Akhir
 
 1. Buka browser ke `http://localhost:5173`.
 2. Anda akan melihat halaman storefront + tombol chat di kanan bawah.
@@ -78,42 +128,35 @@ Vite biasanya tampil di:
 6. Pindah kembali ke halaman utama (tombol **<- Back to Store**) untuk melihat pesan agent masuk real-time.
 7. Ulangi kirim-balas untuk simulasi percakapan dua arah.
 
-## 6. Cara Tes Cepat Real-Time
+## 7. Cara Tes Cepat Real-Time
 
-Untuk verifikasi realtime paling jelas:
 - Buka 2 tab browser:
-  - Tab A: `http://localhost:5173` (customer)
-  - Tab B: `http://localhost:5173/support` (agent)
+- Tab A: `http://localhost:5173` (customer)
+- Tab B: `http://localhost:5173/support` (agent)
 - Kirim pesan dari salah satu tab, pastikan langsung muncul di tab lain.
 
-## 7. Konfigurasi Port
+## 8. Konfigurasi Port
 
-- Server default: `3001` (dari `server/index.js`)
+- Server default: `3001`
 - Client (Vite) default: `5173`
-- URL socket pada client saat ini hardcoded ke:
-  - `http://localhost:3001`
+- URL socket client: `http://localhost:3001`
 
-Jika port server diubah, update juga koneksi socket di:
+Jika port server diubah, update koneksi socket di:
 - `client/src/components/ChatWidget.jsx`
 - `client/src/components/SupportDashboard.jsx`
 
-## 8. Build Production (Opsional)
-
-Build frontend:
+## 9. Build Production (Opsional)
 
 ```bash
 cd D:\kerjaan\belajar\ucgdg2026\tes1\client
 npm run build
 ```
 
-Hasil build ada di folder `client/dist`.
+Output build: `client/dist`.
 
-Catatan: backend Express/Socket.IO tetap perlu dijalankan terpisah.
-
-## 9. Troubleshooting
+## 10. Troubleshooting
 
 ### Port 3001 sudah dipakai
-Ganti port server:
 
 ```bash
 # PowerShell
@@ -121,19 +164,11 @@ $env:PORT=3002
 node index.js
 ```
 
-Lalu ubah URL socket di file client ke `http://localhost:3002`.
+Lalu ubah URL socket di client ke `http://localhost:3002`.
 
-### CORS / koneksi socket gagal
+### Socket gagal konek
+
 Pastikan:
-- server berjalan dulu
-- URL socket di client sesuai port server
-- akses dari browser ke `http://localhost:3001` menampilkan `Chat server is running.`
-
-### Pesan tidak muncul
-- Pastikan kedua halaman memakai server yang sama (`localhost:3001`)
-- Restart server dan client
-- Cek error di console browser (DevTools)
-
----
-
-Jika Anda mau, saya bisa lanjutkan dengan menambahkan script npm root (`npm run dev`) supaya server dan client bisa jalan sekaligus dengan satu command.
+- server sudah berjalan
+- URL socket sesuai port server
+- `http://localhost:3001` menampilkan `Chat server is running.`
